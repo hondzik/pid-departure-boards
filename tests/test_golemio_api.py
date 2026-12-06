@@ -93,13 +93,21 @@ async def test_no_filter_param_by_default(api):
         (403, golemio_api.GolemioAuthError),
         (429, golemio_api.GolemioRateLimitError),
         (500, golemio_api.GolemioConnectionError),
-        (404, golemio_api.GolemioConnectionError),
+        (404, golemio_api.GolemioNotFoundError),
+        (404, golemio_api.GolemioConnectionError),  # 404 je podtyp connection erroru
     ],
 )
 async def test_http_errors(api, status, exc):
     api.routes["/v2/pid/departureboards"] = (status, {"error": "x"})
     with pytest.raises(exc):
         await api.client.async_get_departures(["U1"], minutes_after=60, limit=5)
+
+
+async def test_only_404_is_not_found_error(api):
+    api.routes["/v2/pid/departureboards"] = (500, {"error": "x"})
+    with pytest.raises(golemio_api.GolemioConnectionError) as err:
+        await api.client.async_get_departures(["U1"], minutes_after=60, limit=5)
+    assert not isinstance(err.value, golemio_api.GolemioNotFoundError)
 
 
 async def test_network_error():

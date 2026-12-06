@@ -9,6 +9,7 @@ import logging
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -32,6 +33,7 @@ from .golemio_api import (
     GolemioAuthError,
     GolemioClient,
     GolemioError,
+    GolemioNotFoundError,
     GolemioRateLimitError,
 )
 from .models import (
@@ -99,10 +101,16 @@ class PlatformCoordinator(DataUpdateCoordinator[PlatformData]):
         )
         self._client = client
         self.subentry = subentry
+        # API vrátilo 404 → nástupiště nejspíš PID zrušilo nebo přečíslovalo
+        self.stop_missing = False
 
     @property
     def stop_id(self) -> str:
         return self.subentry.data[CONF_STOP_ID]
+
+    @property
+    def _issue_id(self) -> str:
+        return f"stop_not_found_{self.subentry.subentry_id}"
 
     @property
     def _auth_tracker(self) -> AuthFailureTracker:
@@ -129,11 +137,28 @@ class PlatformCoordinator(DataUpdateCoordinator[PlatformData]):
             if self._auth_tracker.failed(entry_id):
                 raise ConfigEntryAuthFailed(str(err)) from err
             raise UpdateFailed(f"Authentication failed ({err}), retrying") from err
+        except GolemioNotFoundError as err:
+            self.stop_missing = True
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                self._issue_id,
+                is_fixable=False,
+                severity=ir.IssueSeverity.ERROR,
+                translation_key="stop_not_found",
+                translation_placeholders={"name": self.subentry.title, "stop_id": self.stop_id},
+            )
+            raise UpdateFailed(
+                f"Platform {self.subentry.title} ({self.stop_id}) not found ({err}); "
+                "it may no longer exist in the PID data"
+            ) from err
         except GolemioRateLimitError as err:
             raise UpdateFailed(f"Rate limit exceeded: {err}") from err
         except GolemioError as err:
             raise UpdateFailed(str(err)) from err
         self._auth_tracker.ok(entry_id)
+        self.stop_missing = False
+        ir.async_delete_issue(self.hass, DOMAIN, self._issue_id)
         return result
 
 

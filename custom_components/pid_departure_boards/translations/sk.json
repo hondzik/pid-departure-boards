@@ -98,6 +98,12 @@
       }
     }
   },
+  "issues": {
+    "stop_not_found": {
+      "title": "Nástupište sa nenašlo",
+      "description": "Nástupište {name} ({stop_id}) už v dátach PID neexistuje (Golemio API vrátilo 404). Odstráňte ho v nastavení integrácie a pridajte znova, zastávka mohla byť prečíslovaná."
+    }
+  },
   "services": {
     "refresh": {
       "name": "Obnoviť",

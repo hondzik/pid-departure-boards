@@ -98,6 +98,12 @@
       }
     }
   },
+  "issues": {
+    "stop_not_found": {
+      "title": "Platform not found",
+      "description": "The platform {name} ({stop_id}) no longer exists in the PID data (Golemio API returned 404). Remove it in the integration settings and add it again, the stop may have been renumbered."
+    }
+  },
   "services": {
     "refresh": {
       "name": "Refresh",

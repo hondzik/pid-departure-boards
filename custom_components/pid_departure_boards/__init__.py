@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
@@ -47,7 +48,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: PidConfigEntry) -> bool:
         if subentry.subentry_type != SUBENTRY_TYPE_STOP:
             continue
         coordinator = PlatformCoordinator(hass, entry, subentry, client, default_interval)
-        await coordinator.async_config_entry_first_refresh()
+        try:
+            await coordinator.async_config_entry_first_refresh()
+        except ConfigEntryNotReady:
+            # Zrušené nástupiště (404) nesmí shodit ostatní; jeho sensor zůstane
+            # `unavailable` a opraví se sám, až data zase budou. Ostatní chyby = retry setupu.
+            if not coordinator.stop_missing:
+                raise
         runtime.coordinators[subentry.subentry_id] = coordinator
     entry.runtime_data = runtime
 

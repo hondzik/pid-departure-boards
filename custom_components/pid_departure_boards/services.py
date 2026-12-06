@@ -48,6 +48,8 @@ ENTITY_SCHEMA = vol.Schema({vol.Required(ATTR_ENTITY_ID): cv.entity_id})
 
 def _sorted_routes(coordinator: PlatformCoordinator) -> list[str]:
     """Sledované linky nástupiště; prázdný výběr v konfiguraci = všechny linky z odjezdů."""
+    if coordinator.data is None:  # nástupiště se zatím nepodařilo načíst
+        raise ServiceValidationError(f"{coordinator.subentry.title} has no data (unavailable)")
     selected = coordinator.subentry.data.get(CONF_ROUTES) or list(coordinator.data.route_trips)
     return sorted(selected, key=route_sort_key)
 

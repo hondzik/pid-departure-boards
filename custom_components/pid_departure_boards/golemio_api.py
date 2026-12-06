@@ -45,6 +45,10 @@ class GolemioConnectionError(GolemioError):
     """Síťová chyba, chyba serveru nebo nevalidní odpověď."""
 
 
+class GolemioNotFoundError(GolemioConnectionError):
+    """Zdroj neexistuje (404), typicky zrušené nebo přečíslované nástupiště."""
+
+
 class RateLimiter:
     """Klouzavé okno: nejvýš `max_calls` požadavků za `period` sekund.
 
@@ -109,6 +113,8 @@ class GolemioClient:
                         raise GolemioAuthError(f"HTTP {resp.status}")
                     if resp.status == 429:
                         raise GolemioRateLimitError("HTTP 429")
+                    if resp.status == 404:
+                        raise GolemioNotFoundError("HTTP 404")
                     if resp.status >= 400:
                         raise GolemioConnectionError(f"HTTP {resp.status}")
                     return await resp.json(content_type=None)
