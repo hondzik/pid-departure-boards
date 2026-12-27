@@ -1,4 +1,9 @@
 pytest
 pytest-cov
 pytest-homeassistant-custom-component
+# Plugin patchuje `habluetooth.util.recover_adapter`, ale HA tyhle dvě knihovny pinuje jen v manifestu
+# integrace bluetooth (ne jako pip závislost), takže pip jinak vezme nejnovější habluetooth bez té funkce.
+# Při zvednutí pluginu (jeho `homeassistant==X`) přepiš podle X: homeassistant/package_constraints.txt.
+habluetooth==7.1.2
+bluetooth-auto-recovery==1.6.4
 tzdata; sys_platform == "win32"
