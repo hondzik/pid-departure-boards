@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.3](https://github.com/hondzik/pid-departure-boards/compare/v1.2.2...v1.2.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* add categories to manifest for better integration classification ([75feb91](https://github.com/hondzik/pid-departure-boards/commit/75feb915fdd43f29b96f710b294eea515c48a8b1))
+* update requirements for habluetooth and bluetooth-auto-recovery integration ([b4ee102](https://github.com/hondzik/pid-departure-boards/commit/b4ee102626463b74a87bdaabf9aed4933242610f))
+
 ## [1.2.2](https://github.com/hondzik/pid-departure-boards/compare/v1.2.1...v1.2.2) (2026-12-06)
 
 
